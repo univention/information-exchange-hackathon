@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant B as Jane's browser
+    participant E as Element backend (consumer)
+    participant O as OX (provider)
+    participant N as Nextcloud (provider)
+
+    Note over E,N: At startup: Element reads the manifest and registers its callback URL with each app
+
+    B->>E: sign in
+    par tell every other app
+        E->>O: POST Jane online (with timeout)
+    and
+        E->>N: POST Jane online (with timeout)
+    end
+
+    Note over O,N: Catch-up: each provider decides what to send
+    O->>E: POST unread mails, upcoming meeting
+    N->>E: POST shared files
+    E-->>B: show items
+
+    Note over O: Meeting starts in 5 minutes
+    O->>E: POST reminder for Jane
+    E-->>B: pop-up with link
+
+    B->>E: sign out
+    par tell every other app
+        E->>O: POST Jane offline
+    and
+        E->>N: POST Jane offline
+    end
+    Note over O,N: Providers stop sending for Jane
+    Note over E,N: Without a sign-out (closed tab, crash) the presence timeout has the same effect

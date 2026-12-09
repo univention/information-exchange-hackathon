@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant P as Jane's phone
+    participant B as Jane's browser (Element)
+    participant H as Matrix homeserver (stores rooms)
+    participant O as OX (provider, appservice)
+    participant N as Nextcloud (consumer, appservice)
+
+    Note over H,N: At install: an admin registers OX and Nextcloud as appservices
+    Note over H: One notification room per user
+
+    Note over P,B: Night, Jane is signed out everywhere
+    O->>H: PUT event "new mail" into Jane's room
+    H->>H: store event
+    H-)P: mobile push
+    H->>N: PUT transaction (bundled events, retried on failure)
+
+    Note over O: Jane reads the mail in OX
+    O->>H: redact or update the event
+
+    Note over P,B: Morning
+    B->>H: sign in, sync
+    H-->>B: room history (catch-up)
+
+    Note over O: Timer in OX: meeting starts in 5 minutes
+    O->>H: PUT event "reminder" into Jane's room
+    H->>H: store event
+    H-->>B: sync: reminder
+    B->>B: pop-up with link
+    H-)P: mobile push
+
+    B->>H: sign out
+    Note over H,O: No sign-out signal. OX keeps pushing for Jane

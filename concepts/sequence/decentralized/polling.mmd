@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant B as Jane's browser
+    participant E as Element backend (consumer)
+    participant O as OX (provider)
+    participant N as Nextcloud (provider)
+
+    Note over E,N: At startup: Element reads the manifest listing the other apps
+
+    B->>E: sign in
+    loop every 30 to 60 seconds
+        par poll every other app
+            E->>O: GET items for Jane
+            O-->>E: unread mails, upcoming meeting
+        and
+            E->>N: GET items for Jane
+            N-->>E: shared files
+        end
+        E->>E: merge items
+        E-->>B: show new items
+    end
+    Note over E,O: The meeting reminder is only seen at the next poll
+
+    B->>E: sign out
+    Note over E: Element stops polling

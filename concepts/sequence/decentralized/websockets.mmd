@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant B as Jane's browser
+    participant E as Element backend (consumer)
+    participant O as OX (provider)
+    participant N as Nextcloud (provider)
+
+    Note over E,N: At startup: Element reads the manifest and opens one connection per other app
+    E->>O: open connection
+    E->>N: open connection
+
+    B->>E: sign in
+    E-)O: frame: Jane online
+    E-)N: frame: Jane online
+
+    Note over O,N: Catch-up: each provider decides what to send
+    O-)E: frame: unread mails, upcoming meeting
+    N-)E: frame: shared files
+    E-->>B: show items
+
+    Note over O: Meeting starts in 5 minutes
+    O-)E: frame: reminder for Jane
+    E-->>B: pop-up with link
+
+    B->>E: sign out
+    E-)O: frame: Jane offline
+    E-)N: frame: Jane offline
+    Note over O,N: Providers stop sending for Jane
+    Note over E,N: The connections stay open, one per pair of apps, shared by all users
+
+    Note over E,O: If a connection drops, that provider treats all of Element's users as offline. Events in the gap are lost

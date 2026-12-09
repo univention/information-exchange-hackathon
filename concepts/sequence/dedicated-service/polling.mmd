@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant B as Jane's browser
+    participant E as Element backend (consumer)
+    participant S as Dedicated service
+    participant O as OX (provider)
+    participant N as Nextcloud (provider)
+
+    B->>E: sign in
+    loop every 30 to 60 seconds
+        E->>S: GET items for Jane
+        par fan out
+            S->>O: GET items for Jane
+            O-->>S: unread mails, upcoming meeting
+        and
+            S->>N: GET items for Jane
+            N-->>S: shared files
+        end
+        S-->>E: merged items
+        E-->>B: show new items
+    end
+    Note over O,S: The meeting reminder is only seen at the next poll
+
+    B->>E: sign out
+    Note over E,S: Element stops polling

@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant B as Jane's browser
+    participant E as Element backend (consumer)
+    participant S as Dedicated service
+    participant O as OX (provider)
+    participant N as Nextcloud (provider)
+
+    B->>E: sign in
+    E->>S: POST presence: Jane online (with timeout)
+    par notify providers
+        S->>O: POST Jane online
+    and
+        S->>N: POST Jane online
+    end
+
+    Note over O,N: Catch-up: each provider decides what to send
+    O->>S: POST unread mails, upcoming meeting
+    S->>E: POST to Element callback
+    N->>S: POST shared files
+    S->>E: POST to Element callback
+    E-->>B: show items
+
+    Note over O: Meeting starts in 5 minutes
+    O->>S: POST reminder for Jane
+    S->>E: POST to Element callback
+    E-->>B: pop-up with link
+
+    B->>E: sign out
+    E->>S: POST presence: Jane offline
+    par notify providers
+        S->>O: POST Jane offline
+    and
+        S->>N: POST Jane offline
+    end
+    Note over O,N: Providers stop sending for Jane
+    Note over E,N: Without a sign-out (closed tab, crash) the presence timeout has the same effect
